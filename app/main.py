@@ -19,7 +19,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="DeepShield Forensic API",
     description="Multimodal AI Digital Forensics & Deepfake Investigation Platform",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
@@ -30,4 +30,4 @@ app.include_router(analysis_router)
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "deepshield-api", "version": "1.0.0"}
+    return {"status": "ok", "service": "deepshield-api", "version": "1.1.0"}
