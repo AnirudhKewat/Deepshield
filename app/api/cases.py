@@ -18,6 +18,12 @@ class CaseCreateRequest(BaseModel):
     notes: str = ""
 
 
+class CaseCloseRequest(BaseModel):
+    disposition: str
+    closing_notes: str
+    investigator: str = "Lead Investigator"
+
+
 @router.post("")
 def create_case_endpoint(payload: CaseCreateRequest, db: Session = Depends(get_db)):
     case = repo.create_case(
@@ -88,3 +94,40 @@ def get_case_endpoint(case_id: str, db: Session = Depends(get_db)):
             for al in repo.list_audit_logs(db, case.id)
         ],
     }
+
+
+@router.post("/{case_id}/close")
+def close_case_endpoint(case_id: str, payload: CaseCloseRequest, db: Session = Depends(get_db)):
+    case = repo.get_case(db, case_id)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found.")
+    if case.status == "closed":
+        raise HTTPException(status_code=400, detail="Case is already closed.")
+    if not payload.closing_notes.strip():
+        raise HTTPException(status_code=400, detail="Closing notes are required to close a case.")
+
+    case.status = "closed"
+    closure_line = f"\n[CLOSED — {payload.disposition}] {payload.closing_notes.strip()}"
+    case.notes = (case.notes or "") + closure_line
+    db.commit()
+    db.refresh(case)
+    record_audit_event(
+        db,
+        "CASE_CLOSED",
+        actor=payload.investigator,
+        case_id=case.id,
+        details=f"Disposition={payload.disposition} | Notes={payload.closing_notes.strip()}",
+    )
+    return {"id": case.id, "status": case.status, "disposition": payload.disposition}
+
+
+@router.post("/{case_id}/reopen")
+def reopen_case_endpoint(case_id: str, db: Session = Depends(get_db)):
+    case = repo.get_case(db, case_id)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found.")
+    case.status = "open"
+    db.commit()
+    db.refresh(case)
+    record_audit_event(db, "CASE_REOPENED", case_id=case.id, details="Case reopened for further review.")
+    return {"id": case.id, "status": case.status}

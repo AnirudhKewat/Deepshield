@@ -607,5 +607,47 @@ elif page == "cases":
                     st.markdown(
                         f"- **{al['action']}** by `{al['actor']}` at `{al['created_at'][:19].replace('T', ' ')} UTC` — {al['details']}"
                     )
+
+            st.markdown("---")
+            if case_data["status"] == "open":
+                with st.expander("🔒 Close This Case (Sign-Off Required)"):
+                    st.markdown(
+                        f"- {'✅' if ev_files else '⚠️'} Evidence files attached: **{len(ev_files)}**"
+                    )
+                    with st.form(f"close_case_{case_id}"):
+                        disposition = st.selectbox(
+                            "Final Disposition",
+                            [
+                                "Confirmed Deepfake / Manipulated",
+                                "Authentic / No Tampering Detected",
+                                "Inconclusive / Insufficient Evidence",
+                                "Duplicate / Dismissed",
+                            ],
+                        )
+                        closing_notes = st.text_area(
+                            "Closing Summary & Justification (required)",
+                            placeholder="Summarize the key findings and reason for closing this investigation...",
+                        )
+                        closer = st.text_input("Signing Investigator", value=case_data.get("investigator", "Lead Investigator"))
+                        if st.form_submit_button("🔒 Confirm & Close Case"):
+                            if not closing_notes.strip():
+                                st.error("Please provide closing notes before closing the case.")
+                            else:
+                                api_post(
+                                    f"/api/cases/{case_id}/close",
+                                    json={
+                                        "disposition": disposition,
+                                        "closing_notes": closing_notes,
+                                        "investigator": closer,
+                                    },
+                                )
+                                st.success("Case closed and logged in the audit trail!")
+                                st.rerun()
+            else:
+                st.info("This case is currently **CLOSED**.")
+                if st.button("🔓 Reopen Case"):
+                    api_post(f"/api/cases/{case_id}/reopen")
+                    st.success("Case reopened!")
+                    st.rerun()
         except Exception as exc:
             st.error(f"Could not load case `{case_id}`: {exc}")
