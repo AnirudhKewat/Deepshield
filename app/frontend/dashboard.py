@@ -369,13 +369,13 @@ if page == "overview":
                         f"""
                         <div class="glass-card" style="padding: 0.9rem 1.2rem; margin-bottom: 0.5rem;">
                             <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <strong style="font-size:1.05rem; color:#f8fafc;">{c['title']}</strong>
+                                <strong style="font-size:1.05rem; color:{text_color};">{c['title']}</strong>
                                 <div>
                                     <span class="pill">{c['evidence_count']} file(s)</span>
                                     <span class="pill pill-green" style="margin-left:0.35rem;">{c['status'].upper()}</span>
                                 </div>
                             </div>
-                            <div style="font-size:0.82rem; color:#94a3b8; margin-top:0.25rem;">
+                            <div style="font-size:0.82rem; color:{muted_color}; margin-top:0.25rem;">
                                 {c['id']} • Investigator: {c['investigator']} • {c['created_at'][:19].replace('T', ' ')} UTC
                             </div>
                         </div>
@@ -450,15 +450,15 @@ elif page == "cases":
                     f"""
                     <div class="glass-card">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <h3 style="margin:0; color:#f8fafc;">{case_data['title']}</h3>
+                            <h3 style="margin:0; color:{text_color};">{case_data['title']}</h3>
                             <span class="pill pill-green">{case_data['status'].upper()}</span>
                         </div>
-                        <p style="color:#94a3b8; margin:0.4rem 0 0 0;">
+                        <p style="color:{muted_color}; margin:0.4rem 0 0 0;">
                             <strong>Case ID:</strong> {case_data['id']} &nbsp;|&nbsp;
                             <strong>Investigator:</strong> {case_data['investigator']} &nbsp;|&nbsp;
                             <strong>Created:</strong> {case_data['created_at'][:19].replace('T', ' ')} UTC
                         </p>
-                        {f"<p style='color:#cbd5e1; margin-top:0.5rem;'><strong>Notes:</strong> {case_data['notes']}</p>" if case_data.get('notes') else ""}
+                        {f"<p style='color:{text_color}; margin-top:0.5rem;'><strong>Notes:</strong> {case_data['notes']}</p>" if case_data.get('notes') else ""}
                     </div>
                     """,
                     unsafe_allow_html=True,
