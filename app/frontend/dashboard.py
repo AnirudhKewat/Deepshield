@@ -14,119 +14,158 @@ st.set_page_config(
     layout="wide",
 )
 
-# Modern Cyber-Forensic Glassmorphic CSS + Sleek Sidebar
+# Initialize session state
+if "nav_page" not in st.session_state:
+    st.session_state["nav_page"] = "overview"
+if "theme_mode" not in st.session_state:
+    st.session_state["theme_mode"] = "dark"
+
+is_light = st.session_state["theme_mode"] == "light"
+
+if is_light:
+    app_bg = "linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%)"
+    text_color = "#0f172a"
+    muted_color = "#475569"
+    sidebar_bg = "linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)"
+    sidebar_border = "rgba(15, 23, 42, 0.1)"
+    card_bg = "rgba(255, 255, 255, 0.92)"
+    card_border = "rgba(15, 23, 42, 0.1)"
+    hero_bg = "linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%)"
+    hero_border = "rgba(2, 132, 199, 0.25)"
+    hero_title_grad = "linear-gradient(90deg, #0f172a 0%, #0369a1 60%, #0284c7 100%)"
+    btn_bg = "#f8fafc"
+    btn_text = "#0f172a"
+    btn_border = "rgba(15, 23, 42, 0.18)"
+    btn_hover_bg = "#e0f2fe"
+    chart_text = "#0f172a"
+    chart_grid = "rgba(15, 23, 42, 0.08)"
+else:
+    app_bg = "radial-gradient(circle at 15% 10%, #13223a 0%, #090e17 55%, #060910 100%)"
+    text_color = "#e6edf7"
+    muted_color = "#94a3b8"
+    sidebar_bg = "linear-gradient(180deg, #0c1424 0%, #070b14 100%)"
+    sidebar_border = "rgba(96, 165, 250, 0.15)"
+    card_bg = "rgba(18, 27, 43, 0.78)"
+    card_border = "rgba(148, 163, 184, 0.16)"
+    hero_bg = "linear-gradient(135deg, rgba(26, 45, 77, 0.85) 0%, rgba(14, 23, 38, 0.92) 100%)"
+    hero_border = "rgba(96, 165, 250, 0.28)"
+    hero_title_grad = "linear-gradient(90deg, #ffffff 0%, #93c5fd 60%, #38bdf8 100%)"
+    btn_bg = "rgba(30, 41, 59, 0.9)"
+    btn_text = "#f8fafc"
+    btn_border = "rgba(96, 165, 250, 0.35)"
+    btn_hover_bg = "rgba(56, 189, 248, 0.25)"
+    chart_text = "#e2e8f0"
+    chart_grid = "rgba(148, 163, 184, 0.1)"
+
+# Modern Cyber-Forensic Theme CSS
 st.markdown(
-    """
+    f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    .stApp {
-        background: radial-gradient(circle at 15% 10%, #13223a 0%, #090e17 55%, #060910 100%);
-        color: #e6edf7;
+    .stApp {{
+        background: {app_bg};
+        color: {text_color};
         font-family: 'Inter', sans-serif;
-    }
-    header[data-testid="stHeader"] {
+    }}
+    header[data-testid="stHeader"] {{
         background: transparent !important;
-    }
-    .stButton > button {
-        background: rgba(30, 41, 59, 0.9) !important;
-        color: #f8fafc !important;
-        border: 1px solid rgba(96, 165, 250, 0.35) !important;
+    }}
+    .stButton > button {{
+        background: {btn_bg} !important;
+        color: {btn_text} !important;
+        border: 1px solid {btn_border} !important;
         border-radius: 10px !important;
         font-weight: 600 !important;
-    }
-    .stButton > button:hover {
-        background: rgba(56, 189, 248, 0.25) !important;
+    }}
+    .stButton > button:hover {{
+        background: {btn_hover_bg} !important;
         border-color: rgba(56, 189, 248, 0.7) !important;
-    }
-    section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0c1424 0%, #070b14 100%);
-        border-right: 1px solid rgba(96, 165, 250, 0.15);
-    }
+    }}
+    section[data-testid="stSidebar"] {{
+        background: {sidebar_bg};
+        border-right: 1px solid {sidebar_border};
+    }}
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
     section[data-testid="stSidebar"] h3,
     section[data-testid="stSidebar"] p,
     section[data-testid="stSidebar"] span,
-    section[data-testid="stSidebar"] div {
-        color: #e2e8f0 !important;
-    }
-    section[data-testid="stSidebar"] .stCaption {
-        color: #94a3b8 !important;
-    }
-    section[data-testid="stSidebar"] .stButton > button {
+    section[data-testid="stSidebar"] div {{
+        color: {text_color} !important;
+    }}
+    section[data-testid="stSidebar"] .stCaption {{
+        color: {muted_color} !important;
+    }}
+    section[data-testid="stSidebar"] .stButton > button {{
         width: 100%;
         border-radius: 12px;
-        border: 1px solid rgba(148, 163, 184, 0.15);
-        background: rgba(20, 30, 48, 0.55);
-        color: #e2e8f0;
+        border: 1px solid {btn_border} !important;
+        background: {btn_bg} !important;
+        color: {btn_text} !important;
         font-weight: 600;
         padding: 0.6rem 1rem;
         text-align: left;
         transition: all 0.2s ease;
-    }
-    section[data-testid="stSidebar"] .stButton > button:hover {
-        background: rgba(56, 189, 248, 0.18);
-        border-color: rgba(56, 189, 248, 0.5);
-        color: #ffffff;
-    }
-    .block-container { padding-top: 1.2rem; max-width: 1240px; }
-    .hero-banner {
-        background: linear-gradient(135deg, rgba(26, 45, 77, 0.85) 0%, rgba(14, 23, 38, 0.92) 100%);
-        border: 1px solid rgba(96, 165, 250, 0.28);
+    }}
+    .block-container {{ padding-top: 1.2rem; max-width: 1240px; }}
+    .hero-banner {{
+        background: {hero_bg};
+        border: 1px solid {hero_border};
         border-radius: 20px;
         padding: 1.5rem 2rem;
         margin-bottom: 1.5rem;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
         display: flex;
         justify-content: space-between;
         align-items: center;
-    }
-    .hero-title {
+    }}
+    .hero-title {{
         font-size: 1.9rem;
         font-weight: 800;
-        background: linear-gradient(90deg, #ffffff 0%, #93c5fd 60%, #38bdf8 100%);
+        background: {hero_title_grad};
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         margin: 0;
-    }
-    .hero-sub { color: #94a3b8; font-size: 0.92rem; margin-top: 0.25rem; }
-    .kpi-card {
-        background: rgba(20, 30, 48, 0.72);
+    }}
+    .hero-sub {{ color: {muted_color}; font-size: 0.92rem; margin-top: 0.25rem; }}
+    .kpi-card {{
+        background: {card_bg};
         backdrop-filter: blur(12px);
-        border: 1px solid rgba(148, 163, 184, 0.16);
+        border: 1px solid {card_border};
         border-radius: 16px;
         padding: 1.2rem 1.4rem;
-    }
-    .kpi-label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
-    .kpi-value { font-size: 2.1rem; font-weight: 800; color: #f8fafc; margin-top: 0.2rem; }
-    .glass-card {
-        background: rgba(18, 27, 43, 0.78);
-        border: 1px solid rgba(148, 163, 184, 0.16);
+    }}
+    .kpi-label {{ font-size: 0.8rem; color: {muted_color}; text-transform: uppercase; letter-spacing: 0.06em; }}
+    .kpi-value {{ font-size: 2.1rem; font-weight: 800; color: {text_color}; margin-top: 0.2rem; }}
+    .glass-card {{
+        background: {card_bg};
+        border: 1px solid {card_border};
         border-radius: 16px;
         padding: 1.2rem 1.4rem;
         margin-bottom: 0.9rem;
-    }
-    .pill {
+        color: {text_color};
+    }}
+    .pill {{
         display: inline-block;
         padding: 0.25rem 0.75rem;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
         background: rgba(56, 189, 248, 0.15);
-        color: #7dd3fc;
-        border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    .pill-green {
+        color: {"#0369a1" if is_light else "#7dd3fc"};
+        border: 1px solid rgba(56, 189, 248, 0.35);
+    }}
+    .pill-green {{
         background: rgba(34, 197, 94, 0.15);
-        color: #86efac;
+        color: {"#15803d" if is_light else "#86efac"};
         border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-    .verdict-box {
+    }}
+    .verdict-box {{
         border-radius: 18px;
         padding: 1.3rem 1.5rem;
         margin: 0.8rem 0;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -273,6 +312,11 @@ with st.sidebar:
         st.rerun()
     if st.button("📁  Cases & PDF Reports"):
         st.session_state["nav_page"] = "cases"
+        st.rerun()
+    st.markdown("---")
+    toggle_label = "🌙  Switch to Dark Mode" if is_light else "☀️  Switch to Light Mode"
+    if st.button(toggle_label):
+        st.session_state["theme_mode"] = "dark" if is_light else "light"
         st.rerun()
     st.markdown("---")
     st.caption("Investigate • Analyze • Verify • Preserve")
