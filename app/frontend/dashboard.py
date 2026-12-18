@@ -364,6 +364,52 @@ with st.sidebar:
         st.session_state["theme_mode"] = "dark" if is_light else "light"
         st.rerun()
     st.markdown("---")
+    # Live System Status & Quick Summary
+    try:
+        _sb_cases = api_get("/api/cases")
+        _open_n = sum(1 for c in _sb_cases if c.get("status") == "open")
+        _closed_n = sum(1 for c in _sb_cases if c.get("status") == "closed")
+        _ev_n = sum(c.get("evidence_count", 0) for c in _sb_cases)
+        st.markdown(
+            f"""
+            <div style="background:{card_bg}; border:1px solid {card_border}; border-radius:12px; padding:0.75rem 0.9rem; margin-bottom:0.7rem;">
+                <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:{muted_color}; margin-bottom:0.35rem;">Live Status</div>
+                <div style="font-size:0.84rem; color:#22c55e; font-weight:600;">● API & EAMF Online</div>
+                <div style="font-size:0.8rem; color:{text_color}; margin-top:0.35rem;">
+                    Open: <strong>{_open_n}</strong> &nbsp;•&nbsp; Closed: <strong>{_closed_n}</strong><br>
+                    Evidence Files: <strong>{_ev_n}</strong>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    except Exception:
+        st.markdown(
+            f"""
+            <div style="background:{card_bg}; border:1px solid {card_border}; border-radius:12px; padding:0.75rem 0.9rem; margin-bottom:0.7rem;">
+                <div style="font-size:0.84rem; color:#ef4444; font-weight:600;">● API Offline</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(
+        f"""
+        <div style="background:{card_bg}; border:1px solid {card_border}; border-radius:12px; padding:0.75rem 0.9rem; margin-bottom:0.7rem;">
+            <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:{muted_color}; margin-bottom:0.3rem;">Supported Media</div>
+            <div style="font-size:0.78rem; color:{text_color};">
+                🖼️ JPG, PNG, WEBP, BMP<br>
+                🎬 MP4, AVI, MOV<br>
+                🎙️ WAV, MP3
+            </div>
+        </div>
+        <div style="font-size:0.75rem; color:{muted_color}; line-height:1.4; padding:0.2rem 0.2rem;">
+            💡 <strong>Tip:</strong> Model scores are forensic indicators, not legal proof. Always review visual heatmaps & metadata.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown("---")
     st.caption("Investigate • Analyze • Verify • Preserve")
 
 # Hero Header
