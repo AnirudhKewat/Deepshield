@@ -24,6 +24,20 @@ st.markdown(
         color: #e6edf7;
         font-family: 'Inter', sans-serif;
     }
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
+    .stButton > button {
+        background: rgba(30, 41, 59, 0.9) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(96, 165, 250, 0.35) !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }
+    .stButton > button:hover {
+        background: rgba(56, 189, 248, 0.25) !important;
+        border-color: rgba(56, 189, 248, 0.7) !important;
+    }
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #0c1424 0%, #070b14 100%);
         border-right: 1px solid rgba(96, 165, 250, 0.15);
