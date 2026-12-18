@@ -403,11 +403,69 @@ if page == "overview":
         )
 
         st.markdown("<br>", unsafe_allow_html=True)
+
+        # Visual Analytics Row
+        if cases:
+            chart_l, chart_r = st.columns([1, 1.6])
+            with chart_l:
+                status_counts = {}
+                for c in cases:
+                    st_name = c.get("status", "open").upper()
+                    status_counts[st_name] = status_counts.get(st_name, 0) + 1
+                fig_pie = go.Figure(
+                    go.Pie(
+                        labels=list(status_counts.keys()),
+                        values=list(status_counts.values()),
+                        hole=0.62,
+                        marker=dict(colors=["#22c55e", "#38bdf8", "#f59e0b", "#ef4444"]),
+                        textinfo="label+value",
+                    )
+                )
+                fig_pie.update_layout(
+                    title=dict(text="Cases by Status", font=dict(size=15, color=chart_text)),
+                    showlegend=False,
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    height=240,
+                    margin=dict(l=10, r=10, t=40, b=10),
+                )
+                st.plotly_chart(fig_pie, use_container_width=True)
+
+            with chart_r:
+                recent = cases[:6]
+                fig_bar = go.Figure(
+                    go.Bar(
+                        x=[c["title"][:18] for c in recent],
+                        y=[c.get("evidence_count", 0) for c in recent],
+                        marker=dict(color="#38bdf8"),
+                        text=[c.get("evidence_count", 0) for c in recent],
+                        textposition="auto",
+                    )
+                )
+                fig_bar.update_layout(
+                    title=dict(text="Evidence Files per Recent Case", font=dict(size=15, color=chart_text)),
+                    xaxis=dict(color=chart_text),
+                    yaxis=dict(color=chart_text, gridcolor=chart_grid, dtick=1),
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    height=240,
+                    margin=dict(l=10, r=10, t=40, b=30),
+                )
+                st.plotly_chart(fig_bar, use_container_width=True)
+
         st.subheader("Recent Investigations (Click any case to open)")
-        if not cases:
-            st.info("No investigations yet. Click **New Investigation** in the sidebar to begin.")
+        search_q = st.text_input("Search cases by title, ID, or investigator", placeholder="e.g., fake image, CASE-...")
+        filtered_cases = [
+            c for c in cases
+            if not search_q
+            or search_q.lower() in c["title"].lower()
+            or search_q.lower() in c["id"].lower()
+            or search_q.lower() in c["investigator"].lower()
+        ]
+        if not filtered_cases:
+            st.info("No matching investigations found. Click **New Investigation** in the sidebar to begin.")
         else:
-            for c in cases[:10]:
+            for c in filtered_cases[:10]:
                 col_info, col_btn = st.columns([4.5, 1])
                 with col_info:
                     st.markdown(
