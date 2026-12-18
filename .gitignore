@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+storage/originals/
+storage/working/
+storage/artifacts/
+storage/*.db
+reports/*.pdf
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
