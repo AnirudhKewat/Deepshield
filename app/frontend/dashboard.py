@@ -42,6 +42,17 @@ st.markdown(
         background: linear-gradient(180deg, #0c1424 0%, #070b14 100%);
         border-right: 1px solid rgba(96, 165, 250, 0.15);
     }
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] div {
+        color: #e2e8f0 !important;
+    }
+    section[data-testid="stSidebar"] .stCaption {
+        color: #94a3b8 !important;
+    }
     section[data-testid="stSidebar"] .stButton > button {
         width: 100%;
         border-radius: 12px;
