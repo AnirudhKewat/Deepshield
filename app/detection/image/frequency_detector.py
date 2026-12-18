@@ -1,14 +1,14 @@
-"""Frequency-domain forensic detector (2D FFT high-frequency & spectral roll-off)."""
+"""Frequency-domain & chroma-correlation forensic detector."""
 
 import numpy as np
 import cv2
 
 MODEL_NAME = "DeepShield-FreqFFT"
-MODEL_VERSION = "1.0.0"
+MODEL_VERSION = "1.1.0"
 
 
 def analyze_frequency(rgb: np.ndarray) -> dict:
-    """Inspect 2D FFT magnitude spectrum for synthetic upsampling or abnormal roll-off."""
+    """Inspect 2D FFT spectrum and RGB noise-residual correlation for synthetic cues."""
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
     f_transform = np.fft.fft2(gray)
     f_shift = np.fft.fftshift(f_transform)
@@ -25,8 +25,23 @@ def analyze_frequency(rgb: np.ndarray) -> dict:
     high_energy = float(magnitude[norm_r > 0.60].mean())
     hf_ratio = high_energy / (low_energy + 1e-5)
 
-    # Synthetic/GAN/diffusion images often exhibit suppressed or anomalous high-frequency ratios
-    raw_score = float(np.clip(1.0 - (hf_ratio * 1.4), 0.05, 0.95))
+    # High-frequency spectral variance (AI upsampling often creates uneven spikes)
+    hf_std = float(magnitude[norm_r > 0.55].std())
+
+    # Chroma-channel high-pass noise correlation (real camera sensors correlate R/G/B noise)
+    blur = cv2.GaussianBlur(rgb.astype(np.float32), (5, 5), 0)
+    noise = rgb.astype(np.float32) - blur
+    r_n, g_n, b_n = noise[:, :, 0].ravel(), noise[:, :, 1].ravel(), noise[:, :, 2].ravel()
+    rg_corr = float(np.corrcoef(r_n, g_n)[0, 1]) if r_n.std() > 1e-5 and g_n.std() > 1e-5 else 0.5
+    if np.isnan(rg_corr):
+        rg_corr = 0.5
+
+    # Combine spectral roll-off, HF spike variance, and chroma decorrelation
+    spectral_cue = np.clip(abs(hf_ratio - 0.55) * 1.4, 0.0, 1.0)
+    spike_cue = np.clip((hf_std - 0.75) / 1.2, 0.0, 1.0)
+    chroma_cue = np.clip(1.0 - abs(rg_corr), 0.0, 1.0)
+
+    raw_score = float(np.clip(0.35 * spectral_cue + 0.35 * spike_cue + 0.30 * chroma_cue, 0.10, 0.95))
     return {
         "model_name": MODEL_NAME,
         "model_version": MODEL_VERSION,
@@ -34,4 +49,5 @@ def analyze_frequency(rgb: np.ndarray) -> dict:
         "low_freq_energy": round(low_energy, 4),
         "high_freq_energy": round(high_energy, 4),
         "hf_ratio": round(hf_ratio, 4),
+        "rg_noise_corr": round(rg_corr, 4),
     }

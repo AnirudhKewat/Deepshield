@@ -65,7 +65,7 @@ def fuse_evidence(evidences: list[ModalityEvidence], missing_modalities: list[st
 
     # EAMF decision rule: return INCONCLUSIVE when reliability is low,
     # disagreement is high, or score sits in the ambiguous middle band.
-    if avg_reliability < 0.45 or disagreement > 0.25 or (0.40 <= fused_score <= 0.60):
+    if avg_reliability < 0.45 or disagreement > 0.22 or (0.40 <= fused_score <= 0.60):
         overall_label = "INCONCLUSIVE"
         summary = (
             f"INCONCLUSIVE: Fused indicator is {fused_score:.2f} with disagreement {disagreement:.2f} "
