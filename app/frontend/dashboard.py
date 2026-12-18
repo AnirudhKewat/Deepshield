@@ -111,6 +111,21 @@ st.markdown(
         border-color: {btn_border} !important;
         border-radius: 10px !important;
     }}
+    [data-testid="stFileUploaderDropzone"] {{
+        background-color: {card_bg} !important;
+        color: {text_color} !important;
+        border: 2px dashed {btn_border} !important;
+        border-radius: 14px !important;
+    }}
+    [data-testid="stFileUploaderDropzone"] * {{
+        color: {muted_color} !important;
+    }}
+    [data-testid="stFileUploaderDropzone"] button {{
+        background-color: {btn_bg} !important;
+        color: {btn_text} !important;
+        border: 1px solid {btn_border} !important;
+        border-radius: 8px !important;
+    }}
     section[data-testid="stSidebar"] {{
         background: {sidebar_bg};
         border-right: 1px solid {sidebar_border};
