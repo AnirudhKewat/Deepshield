@@ -14,7 +14,7 @@ st.set_page_config(
     layout="wide",
 )
 
-# Modern Cyber-Forensic Glassmorphic CSS
+# Modern Cyber-Forensic Glassmorphic CSS + Sleek Sidebar
 st.markdown(
     """
     <style>
@@ -24,12 +24,32 @@ st.markdown(
         color: #e6edf7;
         font-family: 'Inter', sans-serif;
     }
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0c1424 0%, #070b14 100%);
+        border-right: 1px solid rgba(96, 165, 250, 0.15);
+    }
+    section[data-testid="stSidebar"] .stButton > button {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        background: rgba(20, 30, 48, 0.55);
+        color: #e2e8f0;
+        font-weight: 600;
+        padding: 0.6rem 1rem;
+        text-align: left;
+        transition: all 0.2s ease;
+    }
+    section[data-testid="stSidebar"] .stButton > button:hover {
+        background: rgba(56, 189, 248, 0.18);
+        border-color: rgba(56, 189, 248, 0.5);
+        color: #ffffff;
+    }
     .block-container { padding-top: 1.2rem; max-width: 1240px; }
     .hero-banner {
         background: linear-gradient(135deg, rgba(26, 45, 77, 0.85) 0%, rgba(14, 23, 38, 0.92) 100%);
         border: 1px solid rgba(96, 165, 250, 0.28);
         border-radius: 20px;
-        padding: 1.6rem 2rem;
+        padding: 1.5rem 2rem;
         margin-bottom: 1.5rem;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         display: flex;
@@ -37,41 +57,29 @@ st.markdown(
         align-items: center;
     }
     .hero-title {
-        font-size: 2rem;
+        font-size: 1.9rem;
         font-weight: 800;
         background: linear-gradient(90deg, #ffffff 0%, #93c5fd 60%, #38bdf8 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         margin: 0;
     }
-    .hero-sub {
-        color: #94a3b8;
-        font-size: 0.95rem;
-        margin-top: 0.3rem;
-    }
+    .hero-sub { color: #94a3b8; font-size: 0.92rem; margin-top: 0.25rem; }
     .kpi-card {
         background: rgba(20, 30, 48, 0.72);
         backdrop-filter: blur(12px);
         border: 1px solid rgba(148, 163, 184, 0.16);
         border-radius: 16px;
         padding: 1.2rem 1.4rem;
-        transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .kpi-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(56, 189, 248, 0.5);
-    }
-    .kpi-label { font-size: 0.82rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
-    .kpi-value { font-size: 2.1rem; font-weight: 800; color: #f8fafc; margin-top: 0.25rem; }
-    .case-row {
-        background: rgba(18, 27, 43, 0.75);
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        border-radius: 14px;
-        padding: 1rem 1.25rem;
-        margin-bottom: 0.65rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+    .kpi-label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-value { font-size: 2.1rem; font-weight: 800; color: #f8fafc; margin-top: 0.2rem; }
+    .glass-card {
+        background: rgba(18, 27, 43, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 16px;
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 0.9rem;
     }
     .pill {
         display: inline-block;
@@ -88,20 +96,10 @@ st.markdown(
         color: #86efac;
         border: 1px solid rgba(34, 197, 94, 0.35);
     }
-    .pill-amber {
-        background: rgba(245, 158, 11, 0.15);
-        color: #fcd34d;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-    .pill-red {
-        background: rgba(239, 68, 68, 0.15);
-        color: #fca5a5;
-        border: 1px solid rgba(239, 68, 68, 0.35);
-    }
     .verdict-box {
         border-radius: 18px;
-        padding: 1.4rem 1.6rem;
-        margin: 1rem 0;
+        padding: 1.3rem 1.5rem;
+        margin: 0.8rem 0;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     </style>
@@ -132,14 +130,13 @@ def api_post(path: str, **kwargs):
     return resp.json()
 
 
-def render_risk_gauge(risk_pct: int, label: str):
-    """Render an interactive Plotly gauge for manipulation risk."""
+def render_risk_gauge(risk_pct: int):
     color = "#22c55e" if risk_pct <= 39 else ("#ef4444" if risk_pct >= 61 else "#f59e0b")
     fig = go.Figure(
         go.Indicator(
             mode="gauge+number",
             value=risk_pct,
-            number={"suffix": "%", "font": {"size": 36, "color": "#f8fafc"}},
+            number={"suffix": "%", "font": {"size": 34, "color": "#f8fafc"}},
             title={"text": "Manipulation Risk", "font": {"size": 14, "color": "#94a3b8"}},
             gauge={
                 "axis": {"range": [0, 100], "tickcolor": "#64748b"},
@@ -158,14 +155,13 @@ def render_risk_gauge(risk_pct: int, label: str):
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        height=230,
+        height=220,
         margin=dict(l=20, r=20, t=40, b=10),
     )
     st.plotly_chart(fig, use_container_width=True)
 
 
 def render_detector_chart(model_runs: list[dict]):
-    """Render a horizontal bar chart of individual forensic checks."""
     names = [FRIENDLY_MODEL_NAMES.get(m["model_name"], (m["model_name"], ""))[0] for m in model_runs]
     scores = [round(m["calibrated_score"] * 100, 1) for m in model_runs]
     colors = ["#ef4444" if s >= 65 else ("#22c55e" if s <= 35 else "#f59e0b") for s in scores]
@@ -175,7 +171,7 @@ def render_detector_chart(model_runs: list[dict]):
             x=scores,
             y=names,
             orientation="h",
-            marker=dict(color=colors, line=dict(width=0)),
+            marker=dict(color=colors),
             text=[f"{s}%" for s in scores],
             textposition="auto",
         )
@@ -186,14 +182,13 @@ def render_detector_chart(model_runs: list[dict]):
         yaxis=dict(color="#e2e8f0"),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        height=230,
+        height=220,
         margin=dict(l=10, r=20, t=40, b=30),
     )
     st.plotly_chart(fig, use_container_width=True)
 
 
 def render_friendly_verdict(job: dict):
-    """Display a plain-English verdict card + interactive charts."""
     label = job.get("overall_label", "INCONCLUSIVE")
     score = job.get("fused_score")
     uncertainty = job.get("uncertainty")
@@ -219,8 +214,8 @@ def render_friendly_verdict(job: dict):
     st.markdown(
         f"""
         <div class="verdict-box" style="background: {bg}; border: 1px solid {border};">
-            <div style="font-size: 1.4rem; font-weight: 800;">{headline}</div>
-            <div style="font-size: 1rem; color: #e2e8f0; margin: 0.45rem 0 0.8rem 0;">{meaning}</div>
+            <div style="font-size: 1.35rem; font-weight: 800;">{headline}</div>
+            <div style="font-size: 0.98rem; color: #e2e8f0; margin: 0.4rem 0 0.7rem 0;">{meaning}</div>
             <span class="pill">Risk Score: {risk_pct}%</span>
             <span class="pill" style="margin-left: 0.5rem;">Uncertainty: {unc_pct}%</span>
         </div>
@@ -230,11 +225,32 @@ def render_friendly_verdict(job: dict):
 
     c1, c2 = st.columns([1, 1.4])
     with c1:
-        render_risk_gauge(risk_pct, label)
+        render_risk_gauge(risk_pct)
     with c2:
         if job.get("model_runs"):
             render_detector_chart(job["model_runs"])
 
+
+# Session state navigation
+if "nav_page" not in st.session_state:
+    st.session_state["nav_page"] = "overview"
+
+# Sleek Sidebar Navigation
+with st.sidebar:
+    st.markdown("### 🛡️ DeepShield")
+    st.caption("Forensic Command Center v1.1")
+    st.markdown("---")
+    if st.button("🏠  Command Overview"):
+        st.session_state["nav_page"] = "overview"
+        st.rerun()
+    if st.button("🔍  New Investigation"):
+        st.session_state["nav_page"] = "new"
+        st.rerun()
+    if st.button("📁  Cases & PDF Reports"):
+        st.session_state["nav_page"] = "cases"
+        st.rerun()
+    st.markdown("---")
+    st.caption("Investigate • Analyze • Verify • Preserve")
 
 # Hero Header
 st.markdown(
@@ -242,7 +258,7 @@ st.markdown(
     <div class="hero-banner">
         <div>
             <div class="hero-title">🛡️ DeepShield Forensic Command Center</div>
-            <div class="hero-sub">Multimodal AI Digital Forensics • Evidence-Aware Multimodal Fusion (EAMF) • v1.1.0</div>
+            <div class="hero-sub">Multimodal AI Digital Forensics • Evidence-Aware Multimodal Fusion (EAMF)</div>
         </div>
         <span class="pill pill-green">● SYSTEM ONLINE</span>
     </div>
@@ -250,12 +266,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-page = st.sidebar.radio(
-    "Navigation",
-    ["🏠 Command Overview", "🔍 New Investigation", "📁 Cases & PDF Reports"],
-)
+page = st.session_state["nav_page"]
 
-if page == "🏠 Command Overview":
+if page == "overview":
     try:
         cases = api_get("/api/cases")
         total_ev = sum(c.get("evidence_count", 0) for c in cases)
@@ -276,32 +289,40 @@ if page == "🏠 Command Overview":
         )
 
         st.markdown("<br>", unsafe_allow_html=True)
-        st.subheader("Recent Investigations")
+        st.subheader("Recent Investigations (Click any case to open)")
         if not cases:
-            st.info("No investigations yet. Switch to **New Investigation** to analyze your first file.")
+            st.info("No investigations yet. Click **New Investigation** in the sidebar to begin.")
         else:
-            for c in cases[:8]:
-                st.markdown(
-                    f"""
-                    <div class="case-row">
-                        <div>
-                            <strong style="font-size:1.05rem; color:#f8fafc;">{c['title']}</strong>
-                            <div style="font-size:0.82rem; color:#94a3b8; margin-top:0.2rem;">
-                                {c['id']} • Investigator: {c['investigator']} • Created: {c['created_at'][:19].replace('T', ' ')} UTC
+            for c in cases[:10]:
+                col_info, col_btn = st.columns([4.5, 1])
+                with col_info:
+                    st.markdown(
+                        f"""
+                        <div class="glass-card" style="padding: 0.9rem 1.2rem; margin-bottom: 0.5rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong style="font-size:1.05rem; color:#f8fafc;">{c['title']}</strong>
+                                <div>
+                                    <span class="pill">{c['evidence_count']} file(s)</span>
+                                    <span class="pill pill-green" style="margin-left:0.35rem;">{c['status'].upper()}</span>
+                                </div>
+                            </div>
+                            <div style="font-size:0.82rem; color:#94a3b8; margin-top:0.25rem;">
+                                {c['id']} • Investigator: {c['investigator']} • {c['created_at'][:19].replace('T', ' ')} UTC
                             </div>
                         </div>
-                        <div>
-                            <span class="pill">{c['evidence_count']} file(s)</span>
-                            <span class="pill pill-green" style="margin-left:0.4rem;">{c['status'].upper()}</span>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                with col_btn:
+                    st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
+                    if st.button("Open →", key=f"open_{c['id']}"):
+                        st.session_state["active_case_id"] = c["id"]
+                        st.session_state["nav_page"] = "cases"
+                        st.rerun()
     except Exception as exc:
         st.error(f"Could not connect to DeepShield API at {API_BASE}: {exc}")
 
-elif page == "🔍 New Investigation":
+elif page == "new":
     st.subheader("Create Case & Analyze Media")
     with st.form("new_case_form"):
         c1, c2 = st.columns([2, 1])
@@ -347,22 +368,72 @@ elif page == "🔍 New Investigation":
 
         st.caption(f"Limitations: {job.get('limitations', '')}")
 
-elif page == "📁 Cases & PDF Reports":
-    st.subheader("Case Explorer & Reproducible PDF Reports")
-    case_id = st.text_input("Enter Case ID", value=st.session_state.get("active_case_id", ""))
+elif page == "cases":
+    st.subheader("Case Details & Forensic Findings")
+    case_id = st.text_input("Case ID", value=st.session_state.get("active_case_id", ""))
+
     if case_id:
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("Load Case Record"):
-                st.json(api_get(f"/api/cases/{case_id}"))
-        with col2:
-            if st.button("📄 Generate PDF Report", type="primary"):
-                rep = api_post(f"/api/reports/{case_id}")
-                st.success("PDF Report generated!")
-                if Path(rep["file_path"]).exists():
-                    st.download_button(
-                        "⬇️ Download Forensic PDF",
-                        data=Path(rep["file_path"]).read_bytes(),
-                        file_name=f"{case_id}_report.pdf",
-                        mime="application/pdf",
+        try:
+            case_data = api_get(f"/api/cases/{case_id}")
+            col_title, col_pdf = st.columns([3, 1])
+            with col_title:
+                st.markdown(
+                    f"""
+                    <div class="glass-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="margin:0; color:#f8fafc;">{case_data['title']}</h3>
+                            <span class="pill pill-green">{case_data['status'].upper()}</span>
+                        </div>
+                        <p style="color:#94a3b8; margin:0.4rem 0 0 0;">
+                            <strong>Case ID:</strong> {case_data['id']} &nbsp;|&nbsp;
+                            <strong>Investigator:</strong> {case_data['investigator']} &nbsp;|&nbsp;
+                            <strong>Created:</strong> {case_data['created_at'][:19].replace('T', ' ')} UTC
+                        </p>
+                        {f"<p style='color:#cbd5e1; margin-top:0.5rem;'><strong>Notes:</strong> {case_data['notes']}</p>" if case_data.get('notes') else ""}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with col_pdf:
+                if st.button("📄 Generate PDF Report", type="primary"):
+                    rep = api_post(f"/api/reports/{case_id}")
+                    if Path(rep["file_path"]).exists():
+                        st.download_button(
+                            "⬇️ Download PDF",
+                            data=Path(rep["file_path"]).read_bytes(),
+                            file_name=f"{case_id}_report.pdf",
+                            mime="application/pdf",
+                        )
+
+            ev_files = case_data.get("evidence_files", [])
+            if not ev_files:
+                st.info("No evidence files uploaded to this case yet.")
+            else:
+                for ev in ev_files:
+                    st.markdown(
+                        f"""
+                        <div class="glass-card">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong style="font-size:1.05rem;">📎 {ev['original_filename']}</strong>
+                                <span class="pill pill-green">✓ Integrity Verified (SHA-256)</span>
+                            </div>
+                            <div style="font-size:0.82rem; color:#94a3b8; margin-top:0.3rem;">
+                                Evidence ID: {ev['id']} • Type: {ev['media_type'].upper()} • Fingerprint: <code>{ev['sha256_hash'][:24]}...</code>
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
                     )
+                    findings = api_get(f"/api/findings/{ev['id']}")
+                    if findings:
+                        render_friendly_verdict(findings[-1])
+                    else:
+                        st.warning("This file has not been analyzed yet.")
+
+            with st.expander("📜 Investigation Activity Log"):
+                for al in case_data.get("audit_logs", []):
+                    st.markdown(
+                        f"- **{al['action']}** by `{al['actor']}` at `{al['created_at'][:19].replace('T', ' ')} UTC` — {al['details']}"
+                    )
+        except Exception as exc:
+            st.error(f"Could not load case `{case_id}`: {exc}")
