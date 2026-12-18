@@ -81,6 +81,36 @@ st.markdown(
         background: {btn_hover_bg} !important;
         border-color: rgba(56, 189, 248, 0.7) !important;
     }}
+    .stFormSubmitButton > button {{
+        background: #0284c7 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }}
+    .stFormSubmitButton > button:hover {{
+        background: #0369a1 !important;
+    }}
+    [data-testid="stWidgetLabel"] p,
+    label {{
+        color: {text_color} !important;
+        font-weight: 600 !important;
+    }}
+    [data-baseweb="input"] input,
+    [data-baseweb="textarea"] textarea,
+    input,
+    textarea {{
+        background-color: {card_bg} !important;
+        color: {text_color} !important;
+        border: 1px solid {btn_border} !important;
+        border-radius: 10px !important;
+    }}
+    [data-baseweb="input"],
+    [data-baseweb="textarea"] {{
+        background-color: {card_bg} !important;
+        border-color: {btn_border} !important;
+        border-radius: 10px !important;
+    }}
     section[data-testid="stSidebar"] {{
         background: {sidebar_bg};
         border-right: 1px solid {sidebar_border};
